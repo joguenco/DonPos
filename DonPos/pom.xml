@@ -4,7 +4,7 @@
 
     <groupId>dev.joguenco</groupId>
     <artifactId>donpos</artifactId>
-    <version>5.5.20</version>
+    <version>5.5.21</version>
     <packaging>jar</packaging>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

@@ -26,7 +26,10 @@ import com.unicenta.data.gui.JMessageDialog;
 import com.unicenta.data.gui.MessageInf;
 import com.unicenta.data.loader.BatchSentence;
 import com.unicenta.data.loader.BatchSentenceResource;
+import com.unicenta.data.loader.Datas;
+import com.unicenta.data.loader.SerializerWriteBasic;
 import com.unicenta.data.loader.Session;
+import com.unicenta.data.loader.StaticSentence;
 import com.unicenta.format.Formats;
 import com.unicenta.pos.printer.DeviceTicket;
 import com.unicenta.pos.printer.TicketParser;
@@ -34,9 +37,9 @@ import com.unicenta.pos.printer.TicketPrinterException;
 import com.unicenta.pos.scale.DeviceScale;
 import com.unicenta.pos.scanpal2.DeviceScanner;
 import com.unicenta.pos.scanpal2.DeviceScannerFactory;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 
-import lombok.extern.slf4j.Slf4j;
-import org.joda.time.DateTime;
 import org.joda.time.Instant;
 
 import javax.swing.*;
@@ -47,9 +50,12 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Type;
 import java.net.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
@@ -57,11 +63,11 @@ import java.text.DateFormat;
 import java.util.Date;
 import java.util.*;
 import java.util.regex.Matcher;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author adrianromero
  */
-// public class JRootApp extends JPanel implements AppView {
 @Slf4j
 public class JRootApp extends JPanel implements AppView {
 
@@ -158,8 +164,125 @@ public class JRootApp extends JPanel implements AppView {
         jScrollPane1.getVerticalScrollBar().setPreferredSize(new Dimension(30, 30));
     }
 
-    private boolean upgradeDatabase() {
-        return true;
+    private static class UpgradeScript {
+        int order;
+        String script;
+        String description;
+        Date date;
+    }
+
+    private boolean upgradeDatabase(String dbVersion) {
+        try {
+            
+            InputStream in = JRootApp.class.getResourceAsStream("/com/unicenta/pos/scripts/upgrades.json");
+            if (in == null) {
+                log.info("No upgrades.json found, skipping upgrade scripts");
+                return true;
+            }
+
+            java.util.List<UpgradeScript> upgrades;
+            try (InputStreamReader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+                Type listType = new TypeToken<java.util.List<UpgradeScript>>() { }.getType();
+                upgrades = new Gson().fromJson(reader, listType);
+            }
+
+            if (upgrades == null || upgrades.isEmpty()) {
+                return true;
+            }
+
+            upgrades.sort(Comparator.comparingInt(u -> u.order));
+
+            for (UpgradeScript upgrade : upgrades) {
+                if (upgrade == null || upgrade.script == null) {
+                    continue;
+                }
+                if (compareVersion(upgrade.script, dbVersion) > 0
+                        && compareVersion(upgrade.script, AppLocal.APP_VERSION) <= 0) {
+                    String scriptPath = "/com/unicenta/pos/scripts/upgrades/" + upgrade.script + ".sql";
+                    InputStream scriptIn = JRootApp.class.getResourceAsStream(scriptPath);
+                    if (scriptIn == null) {
+                        log.warn("Upgrade script not found: {}", scriptPath);
+                        continue;
+                    }
+                    scriptIn.close();
+
+                    log.info("Applying upgrade {}: {}", upgrade.script, upgrade.description);
+                    BatchSentence bsentence = new BatchSentenceResource(session, scriptPath);
+                    bsentence.putParameter("APP_ID", Matcher.quoteReplacement(AppLocal.APP_ID));
+                    bsentence.putParameter("APP_NAME", Matcher.quoteReplacement(AppLocal.APP_NAME));
+                    bsentence.putParameter("APP_VERSION", Matcher.quoteReplacement(upgrade.script));
+
+                    java.util.List l = bsentence.list();
+                    if (l.size() > 0) {
+                        showMessageWarning(l);
+                    }
+                    dbVersion = readDataBaseVersion();
+                }
+            }
+
+            // Ensure the application version is recorded after upgrades
+            String currentVersion = readDataBaseVersion();
+            if (!AppLocal.APP_VERSION.equals(currentVersion)) {
+                try {
+                    new StaticSentence(session,
+                            "UPDATE applications SET version = ? WHERE id = ?",
+                            new SerializerWriteBasic(new Datas[]{Datas.STRING, Datas.STRING}))
+                            .exec(new Object[]{AppLocal.APP_VERSION, AppLocal.APP_ID});
+                } catch (BasicException e) {
+                    log.warn("Unable to update application version: {}", e.getMessage());
+                }
+            }
+
+            return true;
+        } catch (Exception e) {
+            JMessageDialog.showMessage(this,
+                    new MessageInf(MessageInf.SGN_DANGER,
+                            AppLocal.getIntString("database.scripterror"), e));
+            return false;
+        }
+    }
+
+    private static int compareVersion(String v1, String v2) {
+        if (v1 == null && v2 == null) {
+            return 0;
+        }
+        if (v1 == null) {
+            return -1;
+        }
+        if (v2 == null) {
+            return 1;
+        }
+        String[] p1 = v1.split("\\.");
+        String[] p2 = v2.split("\\.");
+        int len = Math.max(p1.length, p2.length);
+        for (int i = 0; i < len; i++) {
+            int n1 = i < p1.length ? parseVersionPart(p1[i]) : 0;
+            int n2 = i < p2.length ? parseVersionPart(p2[i]) : 0;
+            if (n1 != n2) {
+                return Integer.compare(n1, n2);
+            }
+        }
+        return 0;
+    }
+
+    private static int parseVersionPart(String part) {
+        try {
+            StringBuilder digits = new StringBuilder();
+            for (int i = 0; i < part.length(); i++) {
+                char c = part.charAt(i);
+                if (Character.isDigit(c)) {
+                    digits.append(c);
+                } else {
+                    break;
+                }
+            }
+            if (digits.length() == 0) {
+                return 0;
+            }
+            return Integer.parseInt(digits.toString());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     private boolean createDatabase() {
@@ -242,7 +365,7 @@ public class JRootApp extends JPanel implements AppView {
                         return false;
                     }
                 } else {
-                    if (!upgradeDatabase()) {
+                    if (!upgradeDatabase(sDBVersion)) {
                         return false;
                     }
                 }
