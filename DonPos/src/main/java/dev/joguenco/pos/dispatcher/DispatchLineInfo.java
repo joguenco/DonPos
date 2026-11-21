@@ -1,6 +1,6 @@
 package dev.joguenco.pos.dispatcher;
 
-import dev.resolvedor.util.PrintFormat;
+import dev.joguenco.util.PrintFormat;
 import lombok.Getter;
 import lombok.Setter;
 

@@ -18,6 +18,7 @@
 //    along with uniCenta oPOS.  If not, see <http://www.gnu.org/licenses/>.
 package com.unicenta.pos.payment;
 
+import dev.joguenco.util.EmailAutocomplete;
 import com.unicenta.basic.BasicException;
 import com.unicenta.data.gui.ComboBoxValModel;
 import com.unicenta.data.loader.SentenceList;
@@ -169,8 +170,11 @@ public abstract class JPaymentSelect extends javax.swing.JDialog
 
         try {
             String xml = dlSystem.getResourceAsXML("Email.Provider");
-            EmailAutocomplete.install(txtEmail, xml);
+            List<String> extraDomains = dlSystem.getDomains(app.getSession());
+            EmailAutocomplete.install(txtEmail, xml, extraDomains);
         } catch (JAXBException ex) {
+            log.error(ex.getMessage());
+        } catch (BasicException ex) {
             log.error(ex.getMessage());
         }
     }

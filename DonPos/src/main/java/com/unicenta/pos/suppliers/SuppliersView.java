@@ -30,7 +30,7 @@ import com.unicenta.pos.forms.AppView;
 import com.unicenta.pos.forms.BeanFactoryException;
 import com.unicenta.pos.forms.DataLogicSystem;
 import com.unicenta.pos.inventory.MovementReason;
-import com.unicenta.pos.payment.EmailAutocomplete;
+import dev.joguenco.util.EmailAutocomplete;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.swing.*;
@@ -65,6 +65,7 @@ public final class SuppliersView extends javax.swing.JPanel implements EditorRec
 
     private DirtyManager m_Dirty;
     private DataLogicSuppliers dlSuppliers;
+    private DataLogicSystem dlSystem;
 
     private AppView appView;
     private SupplierInfo supplierInfo;
@@ -82,6 +83,7 @@ public final class SuppliersView extends javax.swing.JPanel implements EditorRec
         try {
             setAppView(app);
             dlSuppliers = (DataLogicSuppliers) app.getBean("com.unicenta.pos.suppliers.DataLogicSuppliers");
+            dlSystem = (DataLogicSystem) app.getBean("com.unicenta.pos.forms.DataLogicSystem");
 
             initComponents();
 
@@ -115,10 +117,10 @@ public final class SuppliersView extends javax.swing.JPanel implements EditorRec
             cbxIdentificationType.addActionListener(dirty);
             checkIsRelated.addActionListener(dirty);
 
-            try {
-                DataLogicSystem dlSystem = (DataLogicSystem) app.getBean("com.unicenta.pos.forms.DataLogicSystem");
+            try {                
                 String xml = dlSystem.getResourceAsXML("Email.Provider");
-                EmailAutocomplete.install(txtEmail, xml);
+                List<String> extraDomains = dlSystem.getDomains(appView.getSession());
+                EmailAutocomplete.install(txtEmail, xml, extraDomains);
             } catch (JAXBException ex) {
                 log.error(ex.getMessage());
             }

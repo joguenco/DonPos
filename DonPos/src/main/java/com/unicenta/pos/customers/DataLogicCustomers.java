@@ -26,7 +26,7 @@ import com.unicenta.format.Formats;
 import com.unicenta.pos.forms.AppLocal;
 import com.unicenta.pos.forms.BeanFactoryDataSingle;
 import com.unicenta.pos.voucher.VoucherInfo;
-import dev.resolvedor.util.ExtractNames;
+import dev.joguenco.util.ExtractNames;
 
 /**
  * @author JG uniCenta

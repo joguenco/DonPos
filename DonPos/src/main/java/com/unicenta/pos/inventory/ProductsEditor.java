@@ -34,7 +34,7 @@ import com.unicenta.pos.suppliers.DataLogicSuppliers;
 import com.unicenta.pos.suppliers.JDialogNewSupplier;
 import dev.resolvedor.pos.inventory.lot.DataLogicLot;
 import dev.resolvedor.pos.inventory.lot.ProductLotInfo;
-import dev.resolvedor.util.ColorRenderer;
+import dev.joguenco.util.ColorRenderer;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.imageio.ImageIO;

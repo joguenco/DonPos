@@ -37,7 +37,7 @@ import com.unicenta.pos.payment.PaymentInfoMagcard;
 import com.unicenta.pos.payment.PaymentInfoTicket;
 import com.unicenta.pos.util.StringUtils;
 import dev.joguenco.receipt.MasterMoldInfo;
-import dev.resolvedor.util.Size;
+import dev.joguenco.util.Size;
 import java.io.*;
 import java.nio.file.Paths;
 import java.text.DateFormat;

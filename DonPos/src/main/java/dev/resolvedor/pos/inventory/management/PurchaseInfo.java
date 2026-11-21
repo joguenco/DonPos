@@ -10,7 +10,7 @@ import com.unicenta.pos.inventory.InventoryLine;
 import com.unicenta.pos.suppliers.SupplierInfo;
 import com.unicenta.pos.ticket.UserInfo;
 import dev.joguenco.receipt.MasterMoldInfo;
-import dev.resolvedor.util.PrintFormat;
+import dev.joguenco.util.PrintFormat;
 import java.util.Date;
 import java.util.List;
 import lombok.Getter;

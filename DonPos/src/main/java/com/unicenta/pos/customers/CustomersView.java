@@ -32,7 +32,7 @@ import com.unicenta.pos.forms.AppView;
 import com.unicenta.pos.forms.BeanFactoryException;
 import com.unicenta.pos.forms.DataLogicSales;
 import com.unicenta.pos.forms.DataLogicSystem;
-import com.unicenta.pos.payment.EmailAutocomplete;
+import dev.joguenco.util.EmailAutocomplete;
 import com.unicenta.pos.util.StringUtils;
 import dev.joguenco.effect.CursorAnimation;
 import dev.joguenco.error.ErrorMessage;
@@ -75,6 +75,7 @@ public final class CustomersView extends javax.swing.JPanel implements EditorRec
     private TransactionTableModel transactionModel;
     private ComboBoxValModel m_CategoryModel;
 
+    private DataLogicSystem dlSystem;
     private DirtyManager m_Dirty;
     private DataLogicSales dlSales;
     private DataLogicService dlServices;
@@ -98,6 +99,7 @@ public final class CustomersView extends javax.swing.JPanel implements EditorRec
             setAppView(app);
             dlSales = (DataLogicSales) app.getBean("com.unicenta.pos.forms.DataLogicSales");
             dlServices = (DataLogicService) app.getBean("dev.joguenco.pos.service.DataLogicService");
+            dlSystem = (DataLogicSystem) app.getBean("com.unicenta.pos.forms.DataLogicSystem");
 
             initComponents();
             final var config = new AppConfig(new File((System.getProperty("user.home")), AppLocal.APP_ID + ".properties"));
@@ -143,10 +145,10 @@ public final class CustomersView extends javax.swing.JPanel implements EditorRec
 
             cbxIdentificationType.addActionListener(dirty);
 
-            try {
-                DataLogicSystem dlSystem = (DataLogicSystem) app.getBean("com.unicenta.pos.forms.DataLogicSystem");
+            try {                
                 String xml = dlSystem.getResourceAsXML("Email.Provider");
-                EmailAutocomplete.install(txtEmail, xml);
+                List<String> extraDomains = dlSystem.getDomains(appView.getSession());
+                EmailAutocomplete.install(txtEmail, xml, extraDomains);
             } catch (JAXBException ex) {
                 log.error(ex.getMessage());
             }

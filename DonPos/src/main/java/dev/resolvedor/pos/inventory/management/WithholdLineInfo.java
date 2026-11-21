@@ -2,7 +2,7 @@ package dev.resolvedor.pos.inventory.management;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import dev.resolvedor.util.PrintFormat;
+import dev.joguenco.util.PrintFormat;
 import lombok.Getter;
 import lombok.Setter;
 

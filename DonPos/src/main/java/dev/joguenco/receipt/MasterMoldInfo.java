@@ -2,8 +2,8 @@ package dev.joguenco.receipt;
 
 import dev.joguenco.pos.establishment.EstablishmentInfo;
 import dev.joguenco.pos.taxpayer.TaxpayerInfo;
-import dev.resolvedor.util.Module11;
-import dev.resolvedor.util.PrintFormat;
+import dev.joguenco.util.Module11;
+import dev.joguenco.util.PrintFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import lombok.Getter;

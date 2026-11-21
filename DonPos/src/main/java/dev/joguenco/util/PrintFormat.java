@@ -1,4 +1,4 @@
-package dev.resolvedor.util;
+package dev.joguenco.util;
 
 import com.unicenta.format.Formats;
 import java.math.BigDecimal;

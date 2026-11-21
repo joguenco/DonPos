@@ -45,7 +45,7 @@ import javax.swing.JComponent;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import lombok.extern.slf4j.Slf4j;
-import dev.resolvedor.util.Read;
+import dev.joguenco.util.Read;
 
 /**
  *

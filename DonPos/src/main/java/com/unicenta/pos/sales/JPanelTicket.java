@@ -62,7 +62,7 @@ import dev.joguenco.pos.ticketsnum.DataLogicTicketsNum;
 import dev.joguenco.pos.ticketsnum.TicketsNumInfo;
 import dev.joguenco.pos.ticketsnumrefund.DataLogicTicketsNumRefund;
 import dev.resolvedor.pos.sales.VolumeDiscountInfo;
-import dev.resolvedor.util.Size;
+import dev.joguenco.util.Size;
 import net.sf.jasperreports.engine.*;
 import net.sf.jasperreports.engine.data.JRMapArrayDataSource;
 import net.sf.jasperreports.engine.design.JasperDesign;

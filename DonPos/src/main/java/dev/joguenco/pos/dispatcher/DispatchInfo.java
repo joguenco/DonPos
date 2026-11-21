@@ -3,7 +3,7 @@ package dev.joguenco.pos.dispatcher;
 import com.github.f4b6a3.uuid.UuidCreator;
 import com.unicenta.pos.ticket.UserInfo;
 import dev.joguenco.receipt.MasterMoldInfo;
-import dev.resolvedor.util.PrintFormat;
+import dev.joguenco.util.PrintFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;

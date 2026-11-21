@@ -1,9 +1,11 @@
-package com.unicenta.pos.payment;
+package dev.joguenco.util;
 
 import dev.joguenco.xml.Provider;
 import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import javax.swing.JList;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
@@ -16,10 +18,7 @@ import javax.xml.bind.Unmarshaller;
 
 public final class EmailAutocomplete {
 
-    private EmailAutocomplete() {
-    }
-
-    public static void install(JTextField txtEmail, String xml) throws JAXBException {
+    public static void install(JTextField txtEmail, String xml, List<String> extraDomains) throws JAXBException {
         StringReader reader = new StringReader(xml);
 
         JAXBContext jaxbContext = JAXBContext.newInstance(Provider.class);
@@ -27,7 +26,8 @@ public final class EmailAutocomplete {
 
         Provider provider = (Provider) unmarshaller.unmarshal(reader);
 
-        final List<String> domains = provider.getDomain();
+        final Set<String> domains = new LinkedHashSet<>(extraDomains);
+        domains.addAll(provider.getDomain());
 
         final JPopupMenu popup = new JPopupMenu();
         popup.setFocusable(false);

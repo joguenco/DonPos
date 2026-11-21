@@ -3,7 +3,7 @@ package dev.resolvedor.pos.inventory.management;
 import com.github.f4b6a3.uuid.UuidCreator;
 import com.unicenta.pos.ticket.UserInfo;
 import dev.joguenco.receipt.MasterMoldInfo;
-import dev.resolvedor.util.PrintFormat;
+import dev.joguenco.util.PrintFormat;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;

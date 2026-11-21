@@ -7,7 +7,7 @@ import com.unicenta.data.loader.SentenceList;
 import com.unicenta.format.Formats;
 import com.unicenta.pos.forms.AppLocal;
 import com.unicenta.pos.forms.AppView;
-import dev.resolvedor.util.ColorRenderer;
+import dev.joguenco.util.ColorRenderer;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.List;

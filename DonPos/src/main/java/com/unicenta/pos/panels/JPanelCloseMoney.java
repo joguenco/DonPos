@@ -34,7 +34,7 @@ import com.unicenta.pos.printer.TicketPrinterException;
 import com.unicenta.pos.scripting.ScriptEngine;
 import com.unicenta.pos.scripting.ScriptException;
 import com.unicenta.pos.scripting.ScriptFactory;
-import dev.resolvedor.util.Read;
+import dev.joguenco.util.Read;
 import lombok.extern.slf4j.Slf4j;
 
 import java.awt.*;

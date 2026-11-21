@@ -111,7 +111,7 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
         m_dbVersion = s.DB.getName();
 
         m_version = new PreparedSentence(s, "SELECT VERSION FROM applications WHERE ID = ?",
-                 SerializerWriteString.INSTANCE, SerializerReadString.INSTANCE);
+                SerializerWriteString.INSTANCE, SerializerReadString.INSTANCE);
 
         m_dummy = new StaticSentence(s, "SELECT * FROM people WHERE 1 = 0");
 
@@ -129,47 +129,47 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
         productIdRead = (DataRead dr) -> (dr.getString(1));
 
         m_getProductAllFields = new PreparedSentence(s,
-                 "SELECT ID FROM products WHERE REFERENCE=? AND CODE=? AND NAME=? ",
-                 new SerializerWriteBasic(new Datas[]{Datas.STRING, Datas.STRING, Datas.STRING}),
-                 productIdRead
+                "SELECT ID FROM products WHERE REFERENCE=? AND CODE=? AND NAME=? ",
+                new SerializerWriteBasic(new Datas[]{Datas.STRING, Datas.STRING, Datas.STRING}),
+                productIdRead
         );
 
         m_getProductRefAndCode = new PreparedSentence(s,
-                 "SELECT ID FROM products WHERE REFERENCE=? AND CODE=?",
-                 new SerializerWriteBasic(new Datas[]{Datas.STRING, Datas.STRING}),
-                 productIdRead
+                "SELECT ID FROM products WHERE REFERENCE=? AND CODE=?",
+                new SerializerWriteBasic(new Datas[]{Datas.STRING, Datas.STRING}),
+                productIdRead
         );
 
         m_getProductRefAndName = new PreparedSentence(s,
-                 "SELECT ID FROM products WHERE REFERENCE=? AND NAME=? ",
-                 new SerializerWriteBasic(new Datas[]{Datas.STRING, Datas.STRING}),
-                 productIdRead
+                "SELECT ID FROM products WHERE REFERENCE=? AND NAME=? ",
+                new SerializerWriteBasic(new Datas[]{Datas.STRING, Datas.STRING}),
+                productIdRead
         );
 
         m_getProductCodeAndName = new PreparedSentence(s,
-                 "SELECT ID FROM products WHERE CODE=? AND NAME=? ",
-                 new SerializerWriteBasic(new Datas[]{Datas.STRING, Datas.STRING}),
-                 productIdRead
+                "SELECT ID FROM products WHERE CODE=? AND NAME=? ",
+                new SerializerWriteBasic(new Datas[]{Datas.STRING, Datas.STRING}),
+                productIdRead
         );
 
         m_getProductByReference = new PreparedSentence(s,
-                 "SELECT ID FROM products WHERE REFERENCE=? ",
-                 SerializerWriteString.INSTANCE //(Datas.STRING)
+                "SELECT ID FROM products WHERE REFERENCE=? ",
+                SerializerWriteString.INSTANCE //(Datas.STRING)
                 ,
                  productIdRead
         );
 
         m_getProductByCode = new PreparedSentence(s,
-                 "SELECT ID FROM products WHERE CODE=? ",
-                 SerializerWriteString.INSTANCE //(Datas.STRING)
+                "SELECT ID FROM products WHERE CODE=? ",
+                SerializerWriteString.INSTANCE //(Datas.STRING)
                 //, new SerializerWriteBasic(Datas.STRING)
                 ,
                  productIdRead
         );
 
         m_getProductByName = new PreparedSentence(s,
-                 "SELECT ID FROM products WHERE NAME=? ",
-                 SerializerWriteString.INSTANCE //(Datas.STRING)
+                "SELECT ID FROM products WHERE NAME=? ",
+                SerializerWriteString.INSTANCE //(Datas.STRING)
                 //, new SerializerWriteBasic(Datas.STRING)
                 ,
                  productIdRead
@@ -180,67 +180,67 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
         customerIdRead = (DataRead dr) -> (dr.getString(1));
 // duplicate this for now as will extend in future release 
         m_getCustomerAllFields = new PreparedSentence(s,
-                 "SELECT ID FROM customers WHERE SEARCHKEY=? AND NAME=? ",
-                 new SerializerWriteBasic(new Datas[]{
+                "SELECT ID FROM customers WHERE SEARCHKEY=? AND NAME=? ",
+                new SerializerWriteBasic(new Datas[]{
             Datas.STRING, Datas.STRING}),
-                 customerIdRead
+                customerIdRead
         );
 
         m_getCustomerSearchKeyAndName = new PreparedSentence(s,
-                 "SELECT ID FROM customers WHERE SEARCHKEY=? AND NAME=? ",
-                 new SerializerWriteBasic(new Datas[]{
+                "SELECT ID FROM customers WHERE SEARCHKEY=? AND NAME=? ",
+                new SerializerWriteBasic(new Datas[]{
             Datas.STRING, Datas.STRING}),
-                 customerIdRead
+                customerIdRead
         );
 
         m_getCustomerBySearchKey = new PreparedSentence(s,
-                 "SELECT ID FROM customers WHERE SEARCHKEY=? ",
-                 SerializerWriteString.INSTANCE,
-                 customerIdRead
+                "SELECT ID FROM customers WHERE SEARCHKEY=? ",
+                SerializerWriteString.INSTANCE,
+                customerIdRead
         );
 
         m_getCustomerByName = new PreparedSentence(s,
-                 "SELECT ID FROM customers WHERE NAME=? ",
-                 SerializerWriteString.INSTANCE,
-                 customerIdRead
+                "SELECT ID FROM customers WHERE NAME=? ",
+                SerializerWriteString.INSTANCE,
+                customerIdRead
         );
 
         // END OF CUSTOMER ******************************************************************      
         m_peoplevisible = new StaticSentence(s,
-                 "SELECT ID, NAME, APPPASSWORD, CARD, ROLE, IMAGE FROM people WHERE VISIBLE = " + s.DB.TRUE() + " ORDER BY NAME",
-                 null,
-                 peopleread);
+                "SELECT ID, NAME, APPPASSWORD, CARD, ROLE, IMAGE FROM people WHERE VISIBLE = " + s.DB.TRUE() + " ORDER BY NAME",
+                null,
+                peopleread);
 
         m_peoplebycard = new PreparedSentence(s,
-                 "SELECT ID, NAME, APPPASSWORD, CARD, ROLE, IMAGE FROM people WHERE CARD = ? AND VISIBLE = " + s.DB.TRUE(),
-                 SerializerWriteString.INSTANCE,
-                 peopleread);
+                "SELECT ID, NAME, APPPASSWORD, CARD, ROLE, IMAGE FROM people WHERE CARD = ? AND VISIBLE = " + s.DB.TRUE(),
+                SerializerWriteString.INSTANCE,
+                peopleread);
 
         m_resourcebytes = new PreparedSentence(s,
-                 "SELECT CONTENT FROM resources WHERE NAME = ?",
-                 SerializerWriteString.INSTANCE,
-                 SerializerReadBytes.INSTANCE);
+                "SELECT CONTENT FROM resources WHERE NAME = ?",
+                SerializerWriteString.INSTANCE,
+                SerializerReadBytes.INSTANCE);
 
         Datas[] resourcedata = new Datas[]{
             Datas.STRING, Datas.STRING,
             Datas.INT, Datas.BYTES};
 
         m_resourcebytesinsert = new PreparedSentence(s,
-                 "INSERT INTO resources(ID, NAME, RESTYPE, CONTENT) VALUES (?, ?, ?, ?)",
-                 new SerializerWriteBasic(resourcedata));
+                "INSERT INTO resources(ID, NAME, RESTYPE, CONTENT) VALUES (?, ?, ?, ?)",
+                new SerializerWriteBasic(resourcedata));
 
         m_resourcebytesupdate = new PreparedSentence(s,
-                 "UPDATE resources SET NAME = ?, RESTYPE = ?, CONTENT = ? WHERE NAME = ?",
-                 new SerializerWriteBasicExt(resourcedata, new int[]{1, 2, 3, 1}));
+                "UPDATE resources SET NAME = ?, RESTYPE = ?, CONTENT = ? WHERE NAME = ?",
+                new SerializerWriteBasicExt(resourcedata, new int[]{1, 2, 3, 1}));
 
         m_rolepermissions = new PreparedSentence(s,
-                 "SELECT PERMISSIONS FROM roles WHERE ID = ?",
-                 SerializerWriteString.INSTANCE,
-                 SerializerReadBytes.INSTANCE);
+                "SELECT PERMISSIONS FROM roles WHERE ID = ?",
+                SerializerWriteString.INSTANCE,
+                SerializerReadBytes.INSTANCE);
 
         m_changepassword = new StaticSentence(s,
-                 "UPDATE people SET APPPASSWORD = ? WHERE ID = ?",
-                 new SerializerWriteBasic(new Datas[]{Datas.STRING, Datas.STRING}));
+                "UPDATE people SET APPPASSWORD = ? WHERE ID = ?",
+                new SerializerWriteBasic(new Datas[]{Datas.STRING, Datas.STRING}));
 
         m_sequencecash = new StaticSentence(s,
                 "SELECT MAX(HOSTSEQUENCE) FROM closedcash WHERE HOST = ?",
@@ -248,9 +248,9 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
                 SerializerReadInteger.INSTANCE);
 
         m_activecash = new StaticSentence(s,
-                 "SELECT HOST, HOSTSEQUENCE, DATESTART, DATEEND, NOSALES FROM closedcash WHERE MONEY = ?",
-                 SerializerWriteString.INSTANCE,
-                 new SerializerReadBasic(new Datas[]{
+                "SELECT HOST, HOSTSEQUENCE, DATESTART, DATEEND, NOSALES FROM closedcash WHERE MONEY = ?",
+                SerializerWriteString.INSTANCE,
+                new SerializerReadBasic(new Datas[]{
             Datas.STRING,
             Datas.INT,
             Datas.TIMESTAMP,
@@ -258,10 +258,10 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
             Datas.INT}));
 
         m_closedcash = new StaticSentence(s,
-                 "SELECT HOST, HOSTSEQUENCE, DATESTART, DATEEND, NOSALES "
+                "SELECT HOST, HOSTSEQUENCE, DATESTART, DATEEND, NOSALES "
                 + "FROM closedcash WHERE HOSTSEQUENCE = ?",
-                 SerializerWriteString.INSTANCE,
-                 new SerializerReadBasic(new Datas[]{
+                SerializerWriteString.INSTANCE,
+                new SerializerReadBasic(new Datas[]{
             Datas.STRING,
             Datas.INT,
             Datas.TIMESTAMP,
@@ -269,9 +269,9 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
             Datas.INT}));
 
         m_insertcash = new StaticSentence(s,
-                 "INSERT INTO closedcash(MONEY, HOST, HOSTSEQUENCE, DATESTART, DATEEND) "
+                "INSERT INTO closedcash(MONEY, HOST, HOSTSEQUENCE, DATESTART, DATEEND) "
                 + "VALUES (?, ?, ?, ?, ?)",
-                 new SerializerWriteBasic(new Datas[]{
+                new SerializerWriteBasic(new Datas[]{
             Datas.STRING,
             Datas.STRING,
             Datas.INT,
@@ -279,9 +279,9 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
             Datas.TIMESTAMP}));
 
         m_draweropened = new StaticSentence(s,
-                 "INSERT INTO draweropened ( NAME, TICKETID) "
+                "INSERT INTO draweropened ( NAME, TICKETID) "
                 + "VALUES (?, ?)",
-                 new SerializerWriteBasic(new Datas[]{
+                new SerializerWriteBasic(new Datas[]{
             Datas.STRING,
             Datas.STRING}));
 
@@ -303,32 +303,32 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
         }));
 
         m_locationfind = new StaticSentence(s,
-                 "SELECT NAME FROM locations WHERE ID = ?",
-                 SerializerWriteString.INSTANCE,
-                 SerializerReadString.INSTANCE);
+                "SELECT NAME FROM locations WHERE ID = ?",
+                SerializerWriteString.INSTANCE,
+                SerializerReadString.INSTANCE);
 
         m_permissionlist = new StaticSentence(s,
-                 "SELECT PERMISSIONS FROM permissions WHERE ID = ?",
-                 SerializerWriteString.INSTANCE,
-                 new SerializerReadBasic(new Datas[]{
+                "SELECT PERMISSIONS FROM permissions WHERE ID = ?",
+                SerializerWriteString.INSTANCE,
+                new SerializerReadBasic(new Datas[]{
             Datas.STRING
         }));
 
         m_updatepermissions = new StaticSentence(s,
-                 "INSERT INTO permissions (ID, PERMISSIONS) "
+                "INSERT INTO permissions (ID, PERMISSIONS) "
                 + "VALUES (?, ?)",
-                 new SerializerWriteBasic(new Datas[]{
+                new SerializerWriteBasic(new Datas[]{
             Datas.STRING,
             Datas.STRING}));
 
 //  Push Products into CSVImport table      
         m_insertCSVEntry = new StaticSentence(s,
-                 "INSERT INTO csvimport ( "
+                "INSERT INTO csvimport ( "
                 + "ID, ROWNUMBER, CSVERROR, REFERENCE, "
                 + "CODE, NAME, PRICEBUY, PRICESELL, "
                 + "PREVIOUSBUY, PREVIOUSSELL, CATEGORY, TAX) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                 new SerializerWriteBasic(new Datas[]{
+                new SerializerWriteBasic(new Datas[]{
             Datas.STRING,
             Datas.STRING,
             Datas.STRING,
@@ -345,11 +345,11 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
 
 //  Push Product Quantity Update into CSVImport table      
         m_insertStockUpdateEntry = new StaticSentence(s,
-                 "INSERT INTO csvimport ( "
+                "INSERT INTO csvimport ( "
                 + "ID, ROWNUMBER, CSVERROR, REFERENCE, "
                 + "CODE, PRICEBUY ) "
                 + "VALUES (?, ?, ?, ?, ?, ?)",
-                 new SerializerWriteBasic(new Datas[]{
+                new SerializerWriteBasic(new Datas[]{
             Datas.STRING,
             Datas.STRING,
             Datas.STRING,
@@ -360,10 +360,10 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
 
 //  Push Customers into CSVImport table      
         m_insertCustomerCSVEntry = new StaticSentence(s,
-                 "INSERT INTO csvimport ( "
+                "INSERT INTO csvimport ( "
                 + "ID, ROWNUMBER, CSVERROR, SEARCHKEY, NAME) "
                 + "VALUES (?, ?, ?, ?, ?)",
-                 new SerializerWriteBasic(new Datas[]{
+                new SerializerWriteBasic(new Datas[]{
             Datas.STRING,
             Datas.STRING,
             Datas.STRING,
@@ -372,12 +372,12 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
         }));
 
         m_addOrder = new StaticSentence(s,
-                 "INSERT INTO orders (ORDERID, QTY, DETAILS, ATTRIBUTES, "
+                "INSERT INTO orders (ORDERID, QTY, DETAILS, ATTRIBUTES, "
                 + "NOTES, TICKETID, ORDERTIME, DISPLAYID, AUXILIARY, "
                 + "COMPLETETIME) "
                 + "VALUES (?, ?, ?, ?, ?, "
                 + "?, ?, ?, ?, ? ) ",
-                 new SerializerWriteBasic(new Datas[]{
+                new SerializerWriteBasic(new Datas[]{
             Datas.STRING, // OrderId
             Datas.INT, // Qty
             Datas.STRING, // Details
@@ -391,7 +391,7 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
         }));
 
         m_updateOrder = new StaticSentence(s,
-                 "UPDATE orders SET "
+                "UPDATE orders SET "
                 + "ORDERID = ?, "
                 + "QTY = ?, "
                 + "DETAILS = ?, "
@@ -403,7 +403,7 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
                 + "AUXILIARY = ?, "
                 + "COMPLETETIME = ? "
                 + "WHERE ORDERID = ? ",
-                 new SerializerWriteBasic(new Datas[]{
+                new SerializerWriteBasic(new Datas[]{
             Datas.STRING, // OrderId
             Datas.INT, // Qty
             Datas.STRING, // Details
@@ -417,21 +417,21 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
         }));
 
         m_deleteOrder = new StaticSentence(s,
-                 "DELETE FROM orders WHERE ORDERID = ?",
-                 SerializerWriteString.INSTANCE);
+                "DELETE FROM orders WHERE ORDERID = ?",
+                SerializerWriteString.INSTANCE);
 
         m_updatePlaces = new StaticSentence(s,
-                 "UPDATE places SET X = ?, Y = ? "
+                "UPDATE places SET X = ?, Y = ? "
                 + "WHERE ID = ? ",
-                 new SerializerWriteBasic(new Datas[]{
+                new SerializerWriteBasic(new Datas[]{
             Datas.INT,
             Datas.INT,
             Datas.STRING
         }));
 
         m_resetPickup = new StaticSentence(s,
-                 "UPDATE pickup_number SET id=1",
-                 SerializerWriteInteger.INSTANCE);
+                "UPDATE pickup_number SET id=1",
+                SerializerWriteInteger.INSTANCE);
 
         resetResourcesCache();
     }
@@ -919,5 +919,21 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
                 setString(2, currentTax);
             }
         });
+    }
+
+    public final List<String> getDomains(Session s) throws BasicException {
+        List<String> domains = new StaticSentence(s,
+                "select	LOWER(TRIM(SUBSTRING_INDEX(email, '@', -1))) as domain, COUNT(*) as total "
+                + "from customers "
+                + "where email is not null and email <> '' and email like '%@%' "
+                + "group by domain "
+                + "having COUNT(*) > 9 "
+                + "order by total desc",
+                null,
+                (DataRead dr) -> {
+                    return dr.getString(1);
+                }).list();
+        
+        return domains;
     }
 }

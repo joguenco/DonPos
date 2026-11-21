@@ -18,7 +18,7 @@ package dev.joguenco.pos.taxpayer;
 import com.unicenta.basic.BasicException;
 import com.unicenta.data.loader.DataRead;
 import com.unicenta.data.loader.SerializableRead;
-import dev.resolvedor.util.PrintFormat;
+import dev.joguenco.util.PrintFormat;
 import lombok.Getter;
 import lombok.Setter;
 
