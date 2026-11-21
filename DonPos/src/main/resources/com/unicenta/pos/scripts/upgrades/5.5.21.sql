@@ -1,9 +1,5 @@
-/* 
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Other/SQLTemplate.sql to edit this template
- */
-/**
- * Author:  joguenco
- * Created: Nov 21, 2026
- */
+ALTER TABLE products_lots DROP FOREIGN KEY product_lot_fk;
+ALTER TABLE products_lots ADD CONSTRAINT product_lot_fk FOREIGN KEY (product) REFERENCES products(id) ON DELETE CASCADE ON UPDATE RESTRICT;
 
+UPDATE applications SET version = $APP_VERSION{} WHERE id = $APP_ID{};
+COMMIT;

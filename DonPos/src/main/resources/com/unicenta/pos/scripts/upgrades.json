@@ -1,3 +1,14 @@
-{
-    "name": "joguenco"
-}
+[
+  {
+    "order": 1,
+    "script": "5.5.20",
+    "description": "Added the domains of email provider for autocomplete email",
+    "date": "2026-11-20"
+  },
+  {
+    "order": 2,
+    "script": "5.5.21",
+    "description": "Added delete cascade in the products_lots table",
+    "date": "2026-11-21"
+  }
+]

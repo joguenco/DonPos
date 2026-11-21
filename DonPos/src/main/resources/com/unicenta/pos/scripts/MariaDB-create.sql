@@ -896,7 +896,7 @@ ALTER TABLE `volume_discount` ADD CONSTRAINT `volume_discount_product_fk`
 	FOREIGN KEY ( `product` ) REFERENCES `products` ( `id` );
 
 ALTER TABLE `products_lots` ADD CONSTRAINT `product_lot_fk`
-	FOREIGN KEY ( `product` ) REFERENCES `products` ( `id` );
+	FOREIGN KEY ( `product` ) REFERENCES `products` ( `id` )  ON DELETE CASCADE ON UPDATE RESTRICT;
 
 ALTER TABLE `products_lots` ADD CONSTRAINT `lot_product_fk`
 	FOREIGN KEY ( `lot` ) REFERENCES `lots` ( `id` );

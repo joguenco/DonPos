@@ -53,7 +53,6 @@ import java.net.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
-import java.sql.*;
 import java.text.DateFormat;
 import java.util.Date;
 import java.util.*;
@@ -75,10 +74,6 @@ public class JRootApp extends JPanel implements AppView {
     private int m_iActiveCashSequence;
     private Date m_dActiveCashDateStart;
     private Date m_dActiveCashDateEnd;
-
-    private Double m_dActiveCashNotes;
-    private Double m_dActiveCashCoins;
-    private Double m_dActiveCashCards;
 
     private String m_sClosedCashIndex;
     private int m_iClosedCashSequence;
@@ -105,20 +100,11 @@ public class JRootApp extends JPanel implements AppView {
 
     private String m_clock;
     private String m_date;
-    private Connection con;
-    private ResultSet rs;
-    private Statement stmt;
-    private String SQL;
-    private String sJLVersion;
-    private DatabaseMetaData md;
-
-    private final int m_rate = 0;
 
     static {
         initOldClasses();
     }
 
-    private String sLaunch;
     private String sMachine;
     private String username;
 
@@ -131,8 +117,6 @@ public class JRootApp extends JPanel implements AppView {
             String title;
             var environment = "";
             final var country = getCountry();
-
-            DateTime m_datetime = getDateTime();
 
             if ("EC".equals(country)) {
                 final var value = m_dlSystem.getResourceAsText("Electronic.Environment");
@@ -157,11 +141,6 @@ public class JRootApp extends JPanel implements AppView {
         }
     }
 
-    private DateTime getDateTime() {
-        DateTime dt = DateTime.now();
-        return dt;
-    }
-
     private String getLineTimer() {
         return Formats.HOURMIN.formatValue(new Date());
     }
@@ -179,7 +158,47 @@ public class JRootApp extends JPanel implements AppView {
         jScrollPane1.getVerticalScrollBar().setPreferredSize(new Dimension(30, 30));
     }
 
-    final static int UNIQUE_KEY_FAMILY = 0x01;
+    private boolean upgradeDatabase() {
+        return true;
+    }
+
+    private boolean createDatabase() {
+        try {
+            String sScript = m_dlSystem.getInitScript() + "-create.sql";
+            BatchSentence bsentence = new BatchSentenceResource(session, sScript);
+            bsentence.putParameter("APP_ID", Matcher.quoteReplacement(AppLocal.APP_ID));
+            bsentence.putParameter("APP_NAME", Matcher.quoteReplacement(AppLocal.APP_NAME));
+            bsentence.putParameter("APP_VERSION", Matcher.quoteReplacement(AppLocal.APP_VERSION));
+
+            java.util.List l = bsentence.list();
+
+            if (l.size() > 0) {
+                showMessageWarning(l);
+            } else {
+                final var country = getCountry();
+                String dataScript = m_dlSystem.getInitScript() + "-data-" + country + ".sql";
+
+                InputStream in = BatchSentenceResource.class.getResourceAsStream(dataScript);
+                if (in == null) {
+                    dataScript = m_dlSystem.getInitScript() + "-data.sql";
+                }
+
+                BatchSentence sentenceData = new BatchSentenceResource(session, dataScript);
+                sentenceData.putParameter("COUNTRY_CODE", Matcher.quoteReplacement(country));
+                java.util.List resultList = sentenceData.list();
+                if (!resultList.isEmpty()) {
+                    showMessageWarning(resultList);
+                }
+            }
+            return true;
+        } catch (BasicException e) {
+            JMessageDialog.showMessage(this,
+                    new MessageInf(MessageInf.SGN_DANGER,
+                            AppLocal.getIntString("database.scripterror"), e));
+            session.close();
+            return false;
+        }
+    }
 
     /**
      * @param props
@@ -209,66 +228,28 @@ public class JRootApp extends JPanel implements AppView {
          */
         String sDBVersion = readDataBaseVersion();
         if (!AppLocal.APP_VERSION.equals(sDBVersion)) {
-            String sScript = sDBVersion == null
-                    ? m_dlSystem.getInitScript() + "-create.sql"
-                    : m_dlSystem.getInitScript() + "-upgrade_master.sql";
 
             String actionDb = sDBVersion == null ? "create" : "upgrade";
 
-            if (JRootApp.class.getResource(sScript) == null) {
-                JMessageDialog.showMessage(this, new MessageInf(MessageInf.SGN_DANGER, sDBVersion == null
-                        ? AppLocal.getIntString("message.databasenotsupported", session.DB.getName() + " " + sDBVersion)
-                        : AppLocal.getIntString("message.noupdatescript")));
-                session.close();
-                return false;
-            } else {
-
-                String migrationMessage = sDBVersion == null ? "message.createdatabase" : "message.eolupdate";
-                if (JOptionPane.showConfirmDialog(this,
-                        AppLocal.getIntString(migrationMessage, session.DB.getName() + " " + sDBVersion),
-                        AppLocal.getIntString("message.title"),
-                        JOptionPane.OK_OPTION,
-                        JOptionPane.WARNING_MESSAGE) == JOptionPane.OK_OPTION) {
-
-                    try {
-                        BatchSentence bsentence = new BatchSentenceResource(session, sScript);
-                        bsentence.putParameter("APP_ID", Matcher.quoteReplacement(AppLocal.APP_ID));
-                        bsentence.putParameter("APP_NAME", Matcher.quoteReplacement(AppLocal.APP_NAME));
-                        bsentence.putParameter("APP_VERSION", Matcher.quoteReplacement(AppLocal.APP_VERSION));
-
-                        java.util.List l = bsentence.list();
-
-                        if (l.size() > 0) {
-                            showMessageWarning(l);
-                        } else {
-                            if ("create".equals(actionDb)) {
-                                final var country = getCountry();
-                                String dataScript = m_dlSystem.getInitScript() + "-data-" + country + ".sql";
-
-                                InputStream in = BatchSentenceResource.class.getResourceAsStream(dataScript);
-                                if (in == null) {
-                                    dataScript = m_dlSystem.getInitScript() + "-data.sql";
-                                }
-
-                                BatchSentence sentenceData = new BatchSentenceResource(session, dataScript);
-                                sentenceData.putParameter("COUNTRY_CODE", Matcher.quoteReplacement(country));
-                                java.util.List resultList = sentenceData.list();
-                                if (!resultList.isEmpty()) {
-                                    showMessageWarning(resultList);
-                                }
-                            }
-                        }
-                    } catch (BasicException e) {
-                        JMessageDialog.showMessage(this,
-                                new MessageInf(MessageInf.SGN_DANGER,
-                                        AppLocal.getIntString("database.scripterror"), e));
-                        session.close();
+            String migrationMessage = sDBVersion == null ? "message.createdatabase" : "message.eolupdate";
+            if (JOptionPane.showConfirmDialog(this,
+                    AppLocal.getIntString(migrationMessage, session.DB.getName() + " " + sDBVersion),
+                    AppLocal.getIntString("message.title"),
+                    JOptionPane.OK_OPTION,
+                    JOptionPane.WARNING_MESSAGE) == JOptionPane.OK_OPTION) {
+                if ("create".equals(actionDb)) {
+                    if (!createDatabase()) {
                         return false;
                     }
                 } else {
-                    session.close();
-                    return false;
+                    if (!upgradeDatabase()) {
+                        return false;
+                    }
                 }
+
+            } else {
+                session.close();
+                return false;
             }
         }
 
