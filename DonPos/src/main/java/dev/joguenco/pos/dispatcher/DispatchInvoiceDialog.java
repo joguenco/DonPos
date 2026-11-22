@@ -6,17 +6,10 @@ import static javax.swing.SwingConstants.RIGHT;
 import com.unicenta.format.Formats;
 import com.unicenta.pos.forms.AppLocal;
 import com.unicenta.pos.forms.AppView;
-import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.JButton;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableColumn;
 
@@ -24,9 +17,9 @@ import javax.swing.table.TableColumn;
  * Selector de facturas del dia para armar una guia de remision.
  *
  * La lista es siempre la de hoy y solo trae lo que falta despachar: lo que ya
- * tiene guia no aparece. La caja de arriba no cambia de fecha, filtra dentro
- * de esa lista por numero, cliente o RUC, que es lo util cuando el dia trae
- * cien facturas.
+ * tiene guia no aparece. La caja de arriba no cambia de fecha, filtra dentro de
+ * esa lista por numero, cliente o RUC, que es lo util cuando el dia trae cien
+ * facturas.
  *
  * El visto funciona en los dos sentidos: las que ya estan en la guia abren
  * marcadas, y quitarles el visto las saca. Por eso al aceptar se devuelve la
@@ -43,7 +36,9 @@ public class DispatchInvoiceDialog extends javax.swing.JDialog {
     private final transient DataLogicDispatch dlDispatch;
     private final InvoicesTableModel invoicesModel = new InvoicesTableModel();
 
-    /** Las que ya estan en la guia que se arma en pantalla. */
+    /**
+     * Las que ya estan en la guia que se arma en pantalla.
+     */
     private final transient List<String> yaEnLaGuia;
 
     public DispatchInvoiceDialog(AppView app, java.awt.Frame parent, boolean modal,
@@ -74,10 +69,9 @@ public class DispatchInvoiceDialog extends javax.swing.JDialog {
         return invoicesModel.getSelected();
     }
 
-
     /**
-     * Modelo, anchos de columna y listeners: fuera de initComponents() para
-     * que el disenador no los borre al regenerar el formulario.
+     * Modelo, anchos de columna y listeners: fuera de initComponents() para que
+     * el disenador no los borre al regenerar el formulario.
      */
     private void initBehaviour() {
         setTitle(AppLocal.getIntString("label.dispatch.selectinvoices"));
@@ -168,8 +162,8 @@ public class DispatchInvoiceDialog extends javax.swing.JDialog {
 
         /**
          * Una fila con su estado. El estado viaja pegado a la factura y no en
-         * listas paralelas: al filtrar, los indices se mueven y unas listas
-         * por indice terminarian marcando la factura equivocada.
+         * listas paralelas: al filtrar, los indices se mueven y unas listas por
+         * indice terminarian marcando la factura equivocada.
          */
         private class Fila {
 
@@ -314,6 +308,7 @@ public class DispatchInvoiceDialog extends javax.swing.JDialog {
             }
         }
     }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

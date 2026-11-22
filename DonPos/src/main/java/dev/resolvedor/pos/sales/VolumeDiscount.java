@@ -15,7 +15,9 @@ import com.unicenta.pos.ticket.TaxInfo;
 import java.awt.Font;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Comparator;
 import java.util.List;
+import javax.swing.DefaultCellEditor;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -63,7 +65,6 @@ public class VolumeDiscount extends JPanel implements JPanelView, BeanFactoryApp
         cmdFindProduct = new javax.swing.JButton();
         cmdOkProducts = new javax.swing.JButton();
         cmdDeleteProduct = new javax.swing.JButton();
-        cmdUpdateStatus = new javax.swing.JButton();
 
         java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pos_messages"); // NOI18N
         panFilter.setBorder(javax.swing.BorderFactory.createTitledBorder(bundle.getString("label.find"))); // NOI18N
@@ -124,10 +125,6 @@ public class VolumeDiscount extends JPanel implements JPanelView, BeanFactoryApp
         cmdDeleteProduct.setPreferredSize(new java.awt.Dimension(120, 36));
         cmdDeleteProduct.addActionListener(this::cmdDeleteProductActionPerformed);
 
-        cmdUpdateStatus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/unicenta/images/plugin.png"))); // NOI18N
-        cmdUpdateStatus.setPreferredSize(new java.awt.Dimension(120, 36));
-        cmdUpdateStatus.addActionListener(this::cmdUpdateStatusActionPerformed);
-
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
@@ -138,8 +135,6 @@ public class VolumeDiscount extends JPanel implements JPanelView, BeanFactoryApp
                     .addGroup(layout.createSequentialGroup()
                         .addContainerGap()
                         .addComponent(cmdDeleteProduct, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(cmdUpdateStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(cmdFindProduct, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -158,8 +153,7 @@ public class VolumeDiscount extends JPanel implements JPanelView, BeanFactoryApp
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(cmdOkProducts, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(cmdFindProduct, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(cmdDeleteProduct, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(cmdUpdateStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(cmdDeleteProduct, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap())
         );
     }// </editor-fold>//GEN-END:initComponents
@@ -243,33 +237,6 @@ public class VolumeDiscount extends JPanel implements JPanelView, BeanFactoryApp
         }
     }//GEN-LAST:event_cmdDeleteProductActionPerformed
 
-    private void cmdUpdateStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmdUpdateStatusActionPerformed
-        if (tableProducts.getSelectedRow() >= 0) {
-            try {
-                var id = (Integer) tableProducts
-                        .getValueAt(tableProducts.getSelectedRow(), 0);
-
-                if (tableProducts.getValueAt(tableProducts.getSelectedRow(), 7).equals("Active")) {
-                    int status = dlDiscount.updateStatusDiscount(id, false);
-                    if (status == 1) {
-                        modelDiscount.discount.get(tableProducts.getSelectedRow()).setStatus("Inactive");
-                        tableProducts.repaint();
-                    }
-                } else {
-                    int status = dlDiscount.updateStatusDiscount(id, true);
-                    if (status == 1) {
-                        modelDiscount.discount.get(tableProducts.getSelectedRow()).setStatus("Active");
-                        tableProducts.repaint();
-                    }
-                }
-
-            } catch (BasicException ex) {
-                JOptionPane.showMessageDialog(this, LocalRes.getIntString("exception.noupdate"));
-                log.error(VolumeDiscount.class.getName() + " cmdUpdateStatusActionPerformed " + ex.getMessage());
-            }
-        }
-    }//GEN-LAST:event_cmdUpdateStatusActionPerformed
-
     @Override
     public String getTitle() {
         return AppLocal.getIntString("Menu.Discounts");
@@ -326,6 +293,11 @@ public class VolumeDiscount extends JPanel implements JPanelView, BeanFactoryApp
     private void loadVolumeDiscount(String categoryId) {
         try {
             List<VolumeDiscountInfo> discount = dlDiscount.getVolumeDiscountList(categoryId).list();
+            discount.sort(Comparator
+                    .comparing((VolumeDiscountInfo v) -> v.getProduct().getName(),
+                            Comparator.nullsLast(String::compareTo))
+                    .thenComparing(VolumeDiscountInfo::getId,
+                            Comparator.nullsLast(Integer::compareTo)));
 
             modelDiscount = new VolumeDiscount.DiscountTableModel(discount);
 
@@ -395,15 +367,45 @@ public class VolumeDiscount extends JPanel implements JPanelView, BeanFactoryApp
         );
 
         table.getTableHeader().setReorderingAllowed(true);
-        table.setAutoCreateRowSorter(true);
+        table.setAutoCreateRowSorter(false);
+        table.setRowSorter(null);
 
+        table.getColumnModel().getColumn(0).setMinWidth(0);
+        table.getColumnModel().getColumn(0).setMaxWidth(0);
+        table.getColumnModel().getColumn(0).setPreferredWidth(0);
         table.getColumnModel().getColumn(3).setCellRenderer(rightRenderer);
         table.getColumnModel().getColumn(4).setCellRenderer(rightRenderer);
         table.getColumnModel().getColumn(5).setCellRenderer(rightRendererEdit);
         table.getColumnModel().getColumn(6).setCellRenderer(rightRendererEdit);
-        table.getColumnModel().getColumn(7).setCellRenderer(rightRenderer);
+
+        table.getColumnModel().getColumn(5).setCellEditor(createOverwriteCellEditor());
+        table.getColumnModel().getColumn(6).setCellEditor(createOverwriteCellEditor());
+
+        table.getColumnModel().getColumn(7).setMinWidth(39);
+        table.getColumnModel().getColumn(7).setMaxWidth(39);
+        table.getColumnModel().getColumn(7).setPreferredWidth(39);
+
+        DefaultCellEditor statusEditor = new DefaultCellEditor(new javax.swing.JCheckBox());
+        statusEditor.setClickCountToStart(1);
+        table.setDefaultEditor(Boolean.class, statusEditor);
 
         table.repaint();
+    }
+
+    private DefaultCellEditor createOverwriteCellEditor() {
+        DefaultCellEditor editor = new DefaultCellEditor(new javax.swing.JTextField()) {
+            @Override
+            public java.awt.Component getTableCellEditorComponent(JTable table, Object value,
+                    boolean isSelected, int row, int column) {
+                javax.swing.JTextField field = (javax.swing.JTextField) super.getTableCellEditorComponent(
+                        table, value, isSelected, row, column);
+                field.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
+                field.selectAll();
+                return field;
+            }
+        };
+        editor.setClickCountToStart(1);
+        return editor;
     }
 
     class DiscountTableModel extends AbstractTableModel {
@@ -415,7 +417,7 @@ public class VolumeDiscount extends JPanel implements JPanelView, BeanFactoryApp
         String priceSellFinal = AppLocal.getIntString("label.pricetax.final");
         String minimumQuantity = AppLocal.getIntString("label.units2");
         String value = AppLocal.getIntString("button.discount");
-        String status = AppLocal.getIntString("label.Status");
+         String status = AppLocal.getIntString("label.Status");
 
         List<VolumeDiscountInfo> discount;
         String[] columnNames = {id, code, name, priceSell, priceSellFinal, minimumQuantity, value, status};
@@ -454,7 +456,7 @@ public class VolumeDiscount extends JPanel implements JPanelView, BeanFactoryApp
                 case 6:
                     return volumeDiscount.getValue();
                 case 7:
-                    return volumeDiscount.getStatus();
+                    return "Active".equals(volumeDiscount.getStatus());
                 default:
                     return "";
             }
@@ -462,24 +464,78 @@ public class VolumeDiscount extends JPanel implements JPanelView, BeanFactoryApp
 
         @Override
         public void setValueAt(Object value, int row, int column) {
-            if (column == 6 && row >= 0 && row < discount.size()) {
-                VolumeDiscountInfo productStock = discount.get(row);
+            if (column == 5 && row >= 0 && row < discount.size()) {
+                VolumeDiscountInfo volumeDiscount = discount.get(row);
+                boolean changed = false;
                 if (value instanceof Number) {
-                    productStock.setValue(((Number) value).doubleValue());
+                    volumeDiscount.setMinimumQuantity(((Number) value).doubleValue());
+                    changed = true;
                 } else if (value instanceof String) {
                     try {
-                        productStock.setValue(Double.parseDouble((String) value));
+                        volumeDiscount.setMinimumQuantity(Double.parseDouble((String) value));
+                        changed = true;
                     } catch (NumberFormatException ex) {
                         // ignore invalid input and keep existing value
                     }
+                }
+                if (changed) {
+                    try {
+                        dlDiscount.update(volumeDiscount);
+                    } catch (BasicException ex) {
+                        log.error(VolumeDiscount.class.getName() + " setValueAt minimum quantity " + ex.getMessage());
+                    }
+                }
+                fireTableCellUpdated(row, column);
+            } else if (column == 6 && row >= 0 && row < discount.size()) {
+                VolumeDiscountInfo productStock = discount.get(row);
+                boolean changed = false;
+                if (value instanceof Number) {
+                    productStock.setValue(((Number) value).doubleValue());
+                    changed = true;
+                } else if (value instanceof String) {
+                    try {
+                        productStock.setValue(Double.parseDouble((String) value));
+                        changed = true;
+                    } catch (NumberFormatException ex) {
+                        // ignore invalid input and keep existing value
+                    }
+                }
+                if (changed) {
+                    try {
+                        dlDiscount.update(productStock);
+                        double priceWithTax = productStock.getPriceSell();
+                        double finalPrice = BigDecimal.valueOf(
+                                priceWithTax - (priceWithTax * (productStock.getValue() / 100)))
+                                .setScale(2, RoundingMode.HALF_UP).doubleValue();
+                        productStock.setPriceSellFinal(finalPrice);
+                        fireTableCellUpdated(row, 4);
+                    } catch (BasicException ex) {
+                        log.error(VolumeDiscount.class.getName() + " setValueAt value " + ex.getMessage());
+                    }
+                }
+                fireTableCellUpdated(row, column);
+            } else if (column == 7 && row >= 0 && row < discount.size()) {
+                VolumeDiscountInfo volumeDiscount = discount.get(row);
+                boolean active = Boolean.TRUE.equals(value);
+                try {
+                    if (dlDiscount.updateStatusDiscount(volumeDiscount.getId(), active) == 1) {
+                        volumeDiscount.setStatus(active ? "Active" : "Inactive");
+                    }
+                } catch (BasicException ex) {
+                    log.error(VolumeDiscount.class.getName() + " setValueAt status " + ex.getMessage());
                 }
                 fireTableCellUpdated(row, column);
             }
         }
 
         @Override
+        public Class<?> getColumnClass(int columnIndex) {
+            return columnIndex == 7 ? Boolean.class : super.getColumnClass(columnIndex);
+        }
+
+        @Override
         public boolean isCellEditable(int rowIndex, int columnIndex) {
-            return columnIndex == 6;
+            return columnIndex == 5 || columnIndex == 6 || columnIndex == 7;
         }
 
         @Override
@@ -494,7 +550,6 @@ public class VolumeDiscount extends JPanel implements JPanelView, BeanFactoryApp
     private javax.swing.JButton cmdFindProduct;
     private javax.swing.JButton cmdOkProducts;
     private javax.swing.JButton cmdReload;
-    private javax.swing.JButton cmdUpdateStatus;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JLabel lblCategories;
     private javax.swing.JPanel panFilter;

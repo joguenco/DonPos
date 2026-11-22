@@ -74,6 +74,9 @@ public class DataLogicDiscount extends BeanFactoryDataSingle {
     }
     
     public int update(VolumeDiscountInfo discount) throws BasicException {
-        return 1;
+        return new StaticSentence(s,
+                "update volume_discount set value = ?, minimum_quantity = ? where id = ?",
+                new SerializerWriteBasic(new Datas[]{Datas.DOUBLE, Datas.DOUBLE, Datas.INT}))
+                .exec(new Object[]{discount.getValue(), discount.getMinimumQuantity(), discount.getId()});
     }
 }
