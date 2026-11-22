@@ -258,6 +258,7 @@ CREATE VIEW `v_ele_credit_notes` as SELECT
     where
             `ur`.`id` = `t`.`tickets_id`) AS `updated_date_document`,
     abs(round(sum(cast(`tl`.`units` * `tl`.`price` as decimal(19, 2))), 2)) AS `total_without_taxes`,
+    abs(round(sum(cast((((100 * `tl`.`price` / (100 - `tl`.`discount`)) * (`tl`.`discount` / 100)) * `tl`.`units`) AS DECIMAL (19 , 2 ))), 2)) AS `discount`,
     abs(round(sum(cast(`tl`.`units` * `tl`.`price` + if(`tx`.`rate` > 0, `tl`.`units` * `tl`.`price` * `tx`.`rate`, 0) as decimal(19, 2))), 2)) AS `total`,
     `i`.`legal_code` AS `identification_type`,
     `c`.`taxid` AS `identification`,
@@ -313,7 +314,7 @@ CREATE VIEW `v_ele_credit_notes_detail` as select
     cast(`tx`.`legalcode` as char ) AS `tax_code`,
     cast(`tx`.`rate` * 100 as decimal(19, 2)) as `tax_iva`,
     cast(abs(`tl`.`units` * `tl`.`price` * `tx`.`rate`) as decimal(19, 2)) as `value_iva`,    
-    cast(0 as decimal(19, 2)) as `discount`,
+    cast(abs((((100 * `tl`.`price` / (100 - `tl`.`discount`)) * (`tl`.`discount` / 100)) * `tl`.`units`)) as decimal(19, 2)) as `discount`,
     cast(abs(`tl`.`units` * `tl`.`price`) as decimal(19, 2)) as `total_price_without_tax`           
 from
     (((`tickets` `t`

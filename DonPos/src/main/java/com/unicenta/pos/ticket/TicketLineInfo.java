@@ -215,6 +215,8 @@ public class TicketLineInfo implements SerializableWrite, SerializableRead, Seri
     public TicketLineInfo(TicketLineInfo line) {
         init(line.productid, line.attsetinstid, line.multiply, line.price,
                 line.tax, (Properties) line.attributes.clone(), line.lot);
+        discount = line.discount;
+        priceNormal = line.priceNormal;
     }
 
     private void init(String productid, String attsetinstid, double dMultiply, double dPrice, TaxInfo tax, Properties attributes, String lot) {
@@ -297,6 +299,7 @@ public class TicketLineInfo implements SerializableWrite, SerializableRead, Seri
         } catch (IOException e) {
         }
         lot = dr.getString(16);
+        discount = dr.getDouble(17);
     }
 
     /**

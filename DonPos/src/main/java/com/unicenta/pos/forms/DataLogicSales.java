@@ -1714,7 +1714,7 @@ public class DataLogicSales extends BeanFactoryDataSingle {
             ticket.setLines(new PreparedSentence(s,
                     "SELECT L.TICKET, L.LINE, L.PRODUCT, L.ATTRIBUTESETINSTANCE_ID, "
                     + "L.UNITS, L.PRICE, T.ID, T.NAME, T.CATEGORY, T.CUSTCATEGORY, "
-                    + "T.PARENTID, T.RATE, T.RATECASCADE, T.RATEORDER, L.ATTRIBUTES, L.LOT "
+                    + "T.PARENTID, T.RATE, T.RATECASCADE, T.RATEORDER, L.ATTRIBUTES, L.LOT, L.DISCOUNT "
                     + "FROM ticketlines L, taxes T "
                     + "WHERE L.TAXID = T.ID AND L.TICKET = ? ORDER BY L.LINE",
                     SerializerWriteString.INSTANCE,

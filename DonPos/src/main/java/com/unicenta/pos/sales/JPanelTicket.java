@@ -819,7 +819,11 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
      */
     protected void addTicketLine(TicketLineInfo oLine) {
 
-        var discount = findDiscount(oLine.getProductID(), oLine.getMultiply());
+        // Una devolución conserva el descuento de la factura original; no se
+        // recalcula con las cantidades negativas de la nota de crédito.
+        var discount = m_oTicket.getTicketType() == TicketInfo.RECEIPT_REFUND
+                ? null
+                : findDiscount(oLine.getProductID(), oLine.getMultiply());
 
         oLine.setPriceNormal(oLine.getPrice());
         if (discount != null) {
