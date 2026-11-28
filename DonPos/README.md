@@ -153,6 +153,12 @@ SELECT User, Db, Host, Select_priv, Insert_priv, Update_priv, Delete_priv from m
 select version()
 ```
 ### Backup database 
+- Create user for backup only
+```
+CREATE USER 'backuper'@'localhost' IDENTIFIED BY 'backuper';
+GRANT SELECT, EXECUTE, RELOAD, LOCK TABLES, PROCESS, SHOW VIEW, EVENT, TRIGGER ON *.* TO 'backuper'@'localhost';
+FLUSH PRIVILEGES;
+```
 ```
 mariadb-dump --no-tablespaces --routines --password=yourpass --user=root donpos > donpos.sql
 ```
