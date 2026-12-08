@@ -20,14 +20,5 @@ public class EntityResponse {
     private String name;
     @Getter
     @Setter
-    private String address;
-    @Getter
-    @Setter
-    private String tradeName;
-    @Getter
-    @Setter
-    private String source;
-    @Getter
-    @Setter
-    private String createdAt;
+    private String address;    
 }

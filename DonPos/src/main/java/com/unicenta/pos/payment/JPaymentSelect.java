@@ -1406,7 +1406,11 @@ public abstract class JPaymentSelect extends javax.swing.JDialog
         CursorAnimation.startWaitCursor(getRootPane());
         final ReIdiResponse reidiResponse;
         try {
-            reidiResponse = new ReIdiClient().get(identification, dlServices.getServiceInfoByName("ReIdi"));
+            var service = dlServices.getServiceInfoByName("ReIdi");
+            if (service == null) {
+                return false;
+            }
+            reidiResponse = new ReIdiClient().get(identification, service);
         } catch (BasicException ex) {
             return false;
         }
