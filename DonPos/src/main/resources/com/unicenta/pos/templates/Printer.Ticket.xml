@@ -37,8 +37,8 @@
     #end
 
     <ticket>
-<!--        <image>Printer.Ticket.Logo</image>
-        <line></line>-->
+        <image>Printer.Ticket.Logo</image>
+        <line></line>
 
         <line><text align="center" length="40">Printer.Ticket</text></line>
         #if (${ticket.printComercialName()} != "")
@@ -342,8 +342,8 @@
         #end
         #end
         <!-- ZACAT please see release notes -->
-        <!-- <image>Printer.Qr</image> -->
-        <!-- <image>Printer.BarCode</image> -->
+        <qrcode>${ticket.getQrcode()}</qrcode>
+        <barcode>${ticket.getBarcode()}</barcode>
         
         <line><text align="left" length="15">Terminal: </text><text>${ticket.getHost()}</text></line>
         <line><text align="left" length="15">Atendido por:</text><text>${ticket.printUser()}</text></line>

@@ -16,7 +16,6 @@
 //
 //    You should have received a copy of the GNU General Public License
 //    along with uniCenta oPOS.  If not, see <http://www.gnu.org/licenses/>.
-
 package com.unicenta.pos.printer;
 
 import com.unicenta.basic.BasicException;
@@ -40,7 +39,6 @@ import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 
-import com.unicenta.pos.util.QRCode;
 import org.xml.sax.Attributes;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
@@ -81,16 +79,18 @@ public class TicketParser extends DefaultHandler {
     private static final int OUTPUT_TICKET = 2;
     private static final int OUTPUT_FISCAL = 3;
     private DevicePrinter m_oOutputPrinter;
-    private DateFormat df= new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+    private DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
     private Date today;
     private String cUser;
     private String ticketId;
     private String pickupId;
 
-
-    /** Creates a new instance of TicketParser
+    /**
+     * Creates a new instance of TicketParser
+     *
      * @param printer
-     * @param system */
+     * @param system
+     */
     public TicketParser(DeviceTicket printer, DataLogicSystem system) {
         m_printer = printer;
         m_system = system;
@@ -105,18 +105,17 @@ public class TicketParser extends DefaultHandler {
      */
     public void printTicket(String sIn, TicketInfo ticket) throws TicketPrinterException {
 //       cUser=ticket.getUser().getName();
-        cUser=ticket.getName();
-        ticketId=Integer.toString(ticket.getTicketId());
-        pickupId=Integer.toString(ticket.getPickupId());
+        cUser = ticket.getName();
+        ticketId = Integer.toString(ticket.getTicketId());
+        pickupId = Integer.toString(ticket.getPickupId());
 
-        if (ticket.getTicketId()==0){
-            ticketId="No Sale";
+        if (ticket.getTicketId() == 0) {
+            ticketId = "No Sale";
         }
-        if (ticket.getPickupId()==0){
-            pickupId="No PickupId";
+        if (ticket.getPickupId() == 0) {
+            pickupId = "No PickupId";
         }
         printTicket(new StringReader(sIn));
-
 
     }
 
@@ -134,7 +133,7 @@ public class TicketParser extends DefaultHandler {
      * @param in
      * @throws TicketPrinterException
      */
-    public void printTicket(Reader in) throws TicketPrinterException  {
+    public void printTicket(Reader in) throws TicketPrinterException {
 
         try {
 
@@ -145,11 +144,11 @@ public class TicketParser extends DefaultHandler {
             m_sp.parse(new InputSource(in), this);
 
         } catch (ParserConfigurationException ePC) {
-            throw new TicketPrinterException(LocalRes.getIntString("exception.parserconfig") , ePC);
+            throw new TicketPrinterException(LocalRes.getIntString("exception.parserconfig"), ePC);
         } catch (SAXException eSAX) {
-            throw new TicketPrinterException(LocalRes.getIntString("exception.xmlfile") , eSAX);
+            throw new TicketPrinterException(LocalRes.getIntString("exception.xmlfile"), eSAX);
         } catch (IOException eIO) {
-            throw new TicketPrinterException(LocalRes.getIntString("exception.iofile") , eIO);
+            throw new TicketPrinterException(LocalRes.getIntString("exception.iofile"), eIO);
         }
     }
 
@@ -172,7 +171,7 @@ public class TicketParser extends DefaultHandler {
     }
 
     @Override
-    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException{
+    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
         String openDate = df.format(today);
         Date dNow = new Date();
 
@@ -185,8 +184,9 @@ public class TicketParser extends DefaultHandler {
                         try {
                             m_system.execDrawerOpened(
                                     //new Object[] {df.format(dNow),cUser,ticketId});
-                                    new Object[] {cUser,ticketId});
-                        } catch (BasicException ex) {}
+                                    new Object[]{cUser, ticketId});
+                        } catch (BasicException ex) {
+                        }
                         break;
                     case "play":
                         text = new StringBuilder();
@@ -227,88 +227,96 @@ public class TicketParser extends DefaultHandler {
                 }
                 break;
             case OUTPUT_TICKET:
-                if (null != qName)switch (qName) {
-                    case "logo":
-                        text = new StringBuilder();
-                        break;
-                    case "image":
-                        text = new StringBuilder();
-                        break;
-                    case "barcode":
-                        text = new StringBuilder();
-                        bctype = attributes.getValue("type");
-                        bcposition = attributes.getValue("position");
-                        break;
-                    case "qr-code":
-                        text = new StringBuilder();
-                        break;
-                    case "line":
-                        m_oOutputPrinter.beginLine(parseInt(attributes.getValue("size"), DevicePrinter.SIZE_0));
-                        break;
-                    case "text":
-                        text = new StringBuilder();
-                        m_iTextStyle = ("true".equals(attributes.getValue("bold"))
-                                ? DevicePrinter.STYLE_BOLD : DevicePrinter.STYLE_PLAIN)
-                                | ("true".equals(attributes.getValue("underline"))
-                                ? DevicePrinter.STYLE_UNDERLINE : DevicePrinter.STYLE_PLAIN);
-                        String sAlign = attributes.getValue("align");
-                        if (null == sAlign) {
-                            m_iTextAlign = DevicePrinter.ALIGN_LEFT;
-                        } else switch (sAlign) {
-                            case "right":
-                                m_iTextAlign = DevicePrinter.ALIGN_RIGHT;
-                                break;
-                            case "center":
-                                m_iTextAlign = DevicePrinter.ALIGN_CENTER;
-                                break;
-                            default:
+                if (null != qName) {
+                    switch (qName) {
+                        case "logo":
+                            text = new StringBuilder();
+                            break;
+                        case "image":
+                            text = new StringBuilder();
+                            break;
+                        case "barcode":
+                            text = new StringBuilder();
+                            //bctype = attributes.getValue("type");
+                            //bcposition = attributes.getValue("position");
+                            break;
+                        case "qrcode":
+                            text = new StringBuilder();
+                            break;
+                        case "line":
+                            m_oOutputPrinter.beginLine(parseInt(attributes.getValue("size"), DevicePrinter.SIZE_0));
+                            break;
+                        case "text":
+                            text = new StringBuilder();
+                            m_iTextStyle = ("true".equals(attributes.getValue("bold"))
+                                    ? DevicePrinter.STYLE_BOLD : DevicePrinter.STYLE_PLAIN)
+                                    | ("true".equals(attributes.getValue("underline"))
+                                    ? DevicePrinter.STYLE_UNDERLINE : DevicePrinter.STYLE_PLAIN);
+                            String sAlign = attributes.getValue("align");
+                            if (null == sAlign) {
                                 m_iTextAlign = DevicePrinter.ALIGN_LEFT;
-                                break;
-                        }
-                        m_iTextLength = parseInt(attributes.getValue("length"), 0);
-                        break;
-                    default:
-                        break;
+                            } else {
+                                switch (sAlign) {
+                                    case "right":
+                                        m_iTextAlign = DevicePrinter.ALIGN_RIGHT;
+                                        break;
+                                    case "center":
+                                        m_iTextAlign = DevicePrinter.ALIGN_CENTER;
+                                        break;
+                                    default:
+                                        m_iTextAlign = DevicePrinter.ALIGN_LEFT;
+                                        break;
+                                }
+                            }
+                            m_iTextLength = parseInt(attributes.getValue("length"), 0);
+                            break;
+                        default:
+                            break;
+                    }
                 }
                 break;
             case OUTPUT_DISPLAY:
-                if (null != qName) switch (qName) {
-                    case "line":
-                        // line 1 or 2 of the display
-                        m_sVisorLine = new StringBuilder();
-                        break;
-                    case "line1":
-                        // linea 1 del visor
-                        m_sVisorLine = new StringBuilder();
-                        break;
-                    case "line2":
-                        // linea 2 del visor
-                        m_sVisorLine = new StringBuilder();
-                        break;
-                    case "text":
-                        text = new StringBuilder();
-                        String sAlign = attributes.getValue("align");
-                        if (null == sAlign) {
-                            m_iTextAlign = DevicePrinter.ALIGN_LEFT;
-                        } else switch (sAlign) {
-                            case "right":
-                                m_iTextAlign = DevicePrinter.ALIGN_RIGHT;
-                                break;
-                            case "center":
-                                m_iTextAlign = DevicePrinter.ALIGN_CENTER;
-                                break;
-                            default:
+                if (null != qName) {
+                    switch (qName) {
+                        case "line":
+                            // line 1 or 2 of the display
+                            m_sVisorLine = new StringBuilder();
+                            break;
+                        case "line1":
+                            // linea 1 del visor
+                            m_sVisorLine = new StringBuilder();
+                            break;
+                        case "line2":
+                            // linea 2 del visor
+                            m_sVisorLine = new StringBuilder();
+                            break;
+                        case "text":
+                            text = new StringBuilder();
+                            String sAlign = attributes.getValue("align");
+                            if (null == sAlign) {
                                 m_iTextAlign = DevicePrinter.ALIGN_LEFT;
-                                break;
-                        }
-                        m_iTextLength = parseInt(attributes.getValue("length"));
-                        break;
-                    default:
-                        break;
+                            } else {
+                                switch (sAlign) {
+                                    case "right":
+                                        m_iTextAlign = DevicePrinter.ALIGN_RIGHT;
+                                        break;
+                                    case "center":
+                                        m_iTextAlign = DevicePrinter.ALIGN_CENTER;
+                                        break;
+                                    default:
+                                        m_iTextAlign = DevicePrinter.ALIGN_LEFT;
+                                        break;
+                                }
+                            }
+                            m_iTextLength = parseInt(attributes.getValue("length"));
+                            break;
+                        default:
+                            break;
+                    }
                 }
                 break;
             case OUTPUT_FISCAL:
-                if (null != qName)
+                if (null != qName) {
                     switch (qName) {
                         case "line":
                             text = new StringBuilder();
@@ -326,6 +334,7 @@ public class TicketParser extends DefaultHandler {
                         default:
                             break;
                     }
+                }
                 break;
         }
     }
@@ -348,11 +357,11 @@ public class TicketParser extends DefaultHandler {
 
 // Added 23.05.13 used by star TSP700 to print stored logo image JDL
             case OUTPUT_TICKET:
-                if ("logo".equals(qName)){
+                if ("logo".equals(qName)) {
                     m_oOutputPrinter.printLogo();
                     // }
                 }
-                if ("image".equals(qName)){
+                if ("image".equals(qName)) {
                     try {
 //                    BufferedImage image = ImageIO.read(getClass().getClassLoader().getResourceAsStream(text.toString()));
                         BufferedImage image = m_system.getResourceAsImage(text.toString());
@@ -368,11 +377,25 @@ public class TicketParser extends DefaultHandler {
                         //throw new ResourceNotFoundException( fnfe.getMessage() );
                     }
                     text = null;
-                } else if ("qr-code".equals(qName)) {
-                    m_oOutputPrinter.printImage(QRCode.printQRCode(text.toString()));
+                } else if ("qrcode".equals(qName)) {
+                    BufferedImage image = m_system.getCodeAsImage(text.toString());
+                    if (image == null) {
+                        image = decodeToImage(text.toString());
+                    }
+                    if (image != null) {
+                        m_oOutputPrinter.printImage(image);
+                    }
+                } else if ("barcode".equals(qName)) {
+                    BufferedImage image = m_system.getCodeAsImage(text.toString());
+                    if (image == null) {
+                        image = decodeToImage(text.toString());
+                    }
+                    if (image != null) {
+                        m_oOutputPrinter.printImage(image);
+                    }
                 } else if ("text".equals(qName)) {
                     if (m_iTextLength > 0) {
-                        switch(m_iTextAlign) {
+                        switch (m_iTextAlign) {
                             case DevicePrinter.ALIGN_RIGHT:
                                 m_oOutputPrinter.printText(m_iTextStyle, DeviceTicket.alignRight(text.toString(), m_iTextLength));
                                 break;
@@ -411,7 +434,7 @@ public class TicketParser extends DefaultHandler {
                     m_sVisorLine = null;
                 } else if ("text".equals(qName)) {
                     if (m_iTextLength > 0) {
-                        switch(m_iTextAlign) {
+                        switch (m_iTextAlign) {
                             case DevicePrinter.ALIGN_RIGHT:
                                 m_sVisorLine.append(DeviceTicket.alignRight(text.toString(), m_iTextLength));
                                 break;
@@ -491,6 +514,7 @@ public class TicketParser extends DefaultHandler {
             return sValue;
         }
     }
+
     private static BufferedImage decodeToImage(String imageString) {
 
         BufferedImage image = null;
@@ -505,7 +529,6 @@ public class TicketParser extends DefaultHandler {
             e.printStackTrace();
         }
         return image;
-
 
     }
 }

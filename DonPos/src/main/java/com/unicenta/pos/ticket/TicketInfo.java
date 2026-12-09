@@ -43,11 +43,13 @@ import java.nio.file.Paths;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  *
  * @author adrianromero
  */
+@Slf4j
 public final class TicketInfo extends MasterMoldInfo implements SerializableRead, Externalizable {
 
     private static final long serialVersionUID = 2765650092387265178L;
@@ -96,6 +98,8 @@ public final class TicketInfo extends MasterMoldInfo implements SerializableRead
         QR,
         BARCODE
     }
+    private String qrcode;
+    private String barcode;
 
     public String getTicketTicketId() {
         return ticketTicketId;
@@ -593,6 +597,22 @@ public final class TicketInfo extends MasterMoldInfo implements SerializableRead
         return avalues.toArray(new TicketTaxInfo[avalues.size()]);
     }
 
+    public String getQrcode() {
+        return qrcode;
+    }
+
+    public void setQrcode(String qrcode) {
+        this.qrcode = qrcode;
+    }
+
+    public String getBarcode() {
+        return barcode;
+    }
+
+    public void setBarcode(String barcode) {
+        this.barcode = barcode;
+    }
+
     public String printId() {
 
         AppConfig m_config = new AppConfig(new File(
@@ -884,6 +904,26 @@ public final class TicketInfo extends MasterMoldInfo implements SerializableRead
         return super.printAccessKeyLine1();
     }
 
+    /**
+     * Adds a white border around the barcode matrix. The border acts as extra
+     * quiet zone so it does not touch the bars.
+     */
+    private static BitMatrix addWhiteBorder(BitMatrix matrix, int thickness) {
+        int width = matrix.getWidth() + thickness * 2;
+        int height = matrix.getHeight() + thickness * 2;
+        BitMatrix bordered = new BitMatrix(width, height);
+
+        for (int y = 0; y < matrix.getHeight(); y++) {
+            for (int x = 0; x < matrix.getWidth(); x++) {
+                if (matrix.get(x, y)) {
+                    bordered.set(x + thickness, y + thickness);
+                }
+            }
+        }
+
+        return bordered;
+    }
+
     public String buildCode(Size size, String text, Code code) {
         try {
             String tmpPath = System.getProperty("java.io.tmpdir");
@@ -905,20 +945,21 @@ public final class TicketInfo extends MasterMoldInfo implements SerializableRead
                 case BARCODE:
                     matrix = new MultiFormatWriter()
                             .encode(codeText.toString(), BarcodeFormat.CODE_128, size.width, size.height);
+                    matrix = addWhiteBorder(matrix, 9);
                     MatrixToImageWriter.writeToPath(matrix, "jpg", Paths.get(fileCode));
                     break;
                 default:
-                    System.out.println("Not implemented");
+                    log.warn("Not implemented");
                     return "";
             }
 
-            System.out.println("Generate code in: " + fileCode);
+            log.info("Generate code in: " + fileCode);
             return fileCode;
         } catch (WriterException | IOException ex) {
-            System.out.println("Error code generator: " + ex.getMessage());
+            log.error("Error code generator: " + ex.getMessage());
             return "";
         } catch (Exception ex) {
-            System.out.println("Error code generator: " + ex.getMessage());
+            log.error("Error code generator: " + ex.getMessage());
             return "";
         }
     }

@@ -26,10 +26,12 @@ import com.unicenta.pos.util.ThumbNailBuilder;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.util.*;
 import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
+import java.nio.file.Files;
 
 /**
  *
@@ -626,6 +628,15 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
         }
     }
 
+    public final BufferedImage getCodeAsImage(String path) {
+        try {
+            byte[] img = Files.readAllBytes(new File(path).toPath());
+            return img == null ? null : ImageIO.read(new ByteArrayInputStream(img));
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
     /**
      *
      * @param sName
@@ -933,7 +944,7 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
                 (DataRead dr) -> {
                     return dr.getString(1);
                 }).list();
-        
+
         return domains;
     }
 }

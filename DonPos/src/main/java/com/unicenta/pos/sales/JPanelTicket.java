@@ -82,7 +82,6 @@ import java.util.*;
 
 import static java.awt.Window.getWindows;
 import java.awt.event.KeyEvent;
-import java.nio.file.Files;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -2140,10 +2139,9 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
 //                new Application().sendReceipt(ticket, xml, getActiveWindow());
                             }
 
-                            /*
-                            buildQr(ticket, ticket.getAccessKey());
-                            buildBarCode(ticket, ticket.getAccessKey());
-                             */
+                            buildQrcode(ticket, ticket.getAccessKey());
+                            buildBarcode(ticket, ticket.getSerieNumber());
+
                             executeEvent(ticket, ticketext, "ticket.close",
                                     new ScriptArg("print", paymentdialog.isPrintSelected()));
 
@@ -2200,37 +2198,23 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
         return resultok;
     }
 
-    private Boolean buildQr(TicketInfo ticket, String text) {
+    private Boolean buildQrcode(TicketInfo ticket, String text) {
         Size size = new Size(180, 180);
         String path = ticket.buildCode(size, text, TicketInfo.Code.QR);
 
         if (!path.isEmpty()) {
-            try {
-                byte[] byteArray = Files.readAllBytes(new File(path).toPath());
-                dlSystem.setResource("Printer.Qr",
-                        1,
-                        byteArray);
-            } catch (IOException ex) {
-                log.error(ex.getMessage());
-            }
+            ticket.setQrcode(path);
             return true;
         }
         return false;
     }
 
-    private Boolean buildBarCode(TicketInfo ticket, String text) {
+    private Boolean buildBarcode(TicketInfo ticket, String text) {
         Size size = new Size(180, 90);
         String path = ticket.buildCode(size, text, TicketInfo.Code.BARCODE);
 
         if (!path.isEmpty()) {
-            try {
-                byte[] byteArray = Files.readAllBytes(new File(path).toPath());
-                dlSystem.setResource("Printer.BarCode",
-                        1,
-                        byteArray);
-            } catch (IOException ex) {
-                log.error(ex.getMessage());
-            }
+            ticket.setBarcode(path);
             return true;
         }
         return false;
