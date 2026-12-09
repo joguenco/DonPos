@@ -18,11 +18,19 @@
 //    along with uniCenta oPOS.  If not, see <http://www.gnu.org/licenses/>.
 package com.unicenta.pos.config;
 
+import com.unicenta.data.loader.Session;
 import com.unicenta.data.user.DirtyManager;
 import com.unicenta.pos.forms.AppConfig;
 import com.unicenta.pos.forms.AppLocal;
+import com.unicenta.pos.forms.AppViewConnection;
+import com.unicenta.pos.forms.DataLogicSystem;
 import java.awt.Component;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import javax.swing.ImageIcon;
+import javax.swing.JFileChooser;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
  *
@@ -31,6 +39,7 @@ import javax.swing.ImageIcon;
 public class JPanelConfigCompany extends javax.swing.JPanel implements PanelConfig {
 
     private final DirtyManager dirty = new DirtyManager();
+    protected DataLogicSystem dlSystem;
 
     /**
      *
@@ -56,6 +65,20 @@ public class JPanelConfigCompany extends javax.swing.JPanel implements PanelConf
 // JG - For future
         lblLogo.setVisible(false);
         jLbllogoPath.setVisible(false);
+    }
+
+    private void initDataLogicSystem(AppConfig config) {
+        if (dlSystem != null) {
+            return;
+        }
+
+        try {
+            Session session = AppViewConnection.createSession(config);
+            dlSystem = new DataLogicSystem();
+            dlSystem.init(session);
+        } catch (Exception ex) {
+            System.err.println("Cannot initialize DataLogicSystem: " + ex.getMessage());
+        }
     }
 
     /**
@@ -97,11 +120,8 @@ public class JPanelConfigCompany extends javax.swing.JPanel implements PanelConf
         jtxtTktFooter5.setText(config.getProperty("tkt.footer5"));
         jtxtTktFooter6.setText(config.getProperty("tkt.footer6"));
 
-        /**
-         * JG - here for future per terminal
-         * jLbllogoPath.setText(config.getProperty("tkt.logopath")); ImageIcon
-         * image = new ImageIcon(jLbllogoPath.getText()); jLogo.setIcon(image);
-         */
+        jLogo.setIcon(new ImageIcon(config.getProperty("tkt.logopath")));
+
         dirty.setDirty(false);
     }
 
@@ -127,6 +147,29 @@ public class JPanelConfigCompany extends javax.swing.JPanel implements PanelConf
         config.setProperty("tkt.footer6", jtxtTktFooter6.getText());
 
         config.setProperty("tkt.logopath", jLbllogoPath.getText());
+
+        String logoPath = config.getProperty("tkt.logopath");
+        jLbllogoPath.setText(logoPath == null ? "" : logoPath);
+
+        if (logoPath != null && !logoPath.isEmpty()) {
+            File logoFile = new File(logoPath);
+            if (logoFile.isFile()) {
+                jLogo.setIcon(new ImageIcon(logoPath));
+
+                initDataLogicSystem(config);
+
+                if (dlSystem != null) {
+                    try {
+                        byte[] byteArray = Files.readAllBytes(logoFile.toPath());
+                        dlSystem.setResource("Printer.Ticket.Logo",
+                                1,
+                                byteArray);
+                    } catch (IOException ex) {
+                        System.err.println(ex.getMessage());
+                    }
+                }
+            }
+        }
 
         dirty.setDirty(false);
     }
@@ -157,6 +200,7 @@ public class JPanelConfigCompany extends javax.swing.JPanel implements PanelConf
         jLogo = new javax.swing.JLabel();
         jLbllogoPath = new javax.swing.JLabel();
         lblLogo = new javax.swing.JLabel();
+        cmdChoose = new javax.swing.JButton();
 
         setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         setOpaque(false);
@@ -335,6 +379,15 @@ public class JPanelConfigCompany extends javax.swing.JPanel implements PanelConf
         lblLogo.setMinimumSize(new java.awt.Dimension(0, 0));
         lblLogo.setPreferredSize(new java.awt.Dimension(150, 30));
 
+        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pos_messages"); // NOI18N
+        cmdChoose.setText(bundle.getString("Button.Add")); // NOI18N
+        cmdChoose.setPreferredSize(new java.awt.Dimension(180, 45));
+        cmdChoose.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmdChooseActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
@@ -351,7 +404,9 @@ public class JPanelConfigCompany extends javax.swing.JPanel implements PanelConf
                     .addComponent(jLbllogoPath, javax.swing.GroupLayout.PREFERRED_SIZE, 134, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(224, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(cmdChoose, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(38, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
@@ -368,13 +423,32 @@ public class JPanelConfigCompany extends javax.swing.JPanel implements PanelConf
                         .addComponent(jLbllogoPath, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(layout.createSequentialGroup()
                         .addContainerGap()
-                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(36, 36, 36)
+                        .addComponent(cmdChoose, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    private void cmdChooseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmdChooseActionPerformed
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Choose logo image");
+        chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        chooser.setAcceptAllFileFilterUsed(false);
+        chooser.setFileFilter(new FileNameExtensionFilter("JPG images (*.jpg, *.jpeg)", "jpg", "jpeg"));
+
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            File file = chooser.getSelectedFile();
+            jLbllogoPath.setText(file.getAbsolutePath());
+            jLogo.setIcon(new ImageIcon(file.getAbsolutePath()));
+            dirty.setDirty(true);
+        }
+    }//GEN-LAST:event_cmdChooseActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton cmdChoose;
     private javax.swing.JLabel jLbllogoPath;
     private javax.swing.JLabel jLogo;
     private javax.swing.JPanel jPanel1;
