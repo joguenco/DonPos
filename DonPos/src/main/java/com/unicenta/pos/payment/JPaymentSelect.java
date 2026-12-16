@@ -1408,10 +1408,12 @@ public abstract class JPaymentSelect extends javax.swing.JDialog
         try {
             var service = dlServices.getServiceInfoByName("ReIdi");
             if (service == null) {
+                CursorAnimation.stopWaitCursor(getRootPane());
                 return false;
             }
             reidiResponse = new ReIdiClient().get(identification, service);
         } catch (BasicException ex) {
+            CursorAnimation.stopWaitCursor(getRootPane());
             return false;
         }
 
