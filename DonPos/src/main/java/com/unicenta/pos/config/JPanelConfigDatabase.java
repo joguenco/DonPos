@@ -27,7 +27,6 @@ import com.unicenta.pos.forms.AppConfig;
 import com.unicenta.pos.forms.AppLocal;
 import com.unicenta.pos.forms.DriverWrapper;
 import com.unicenta.pos.util.AltEncrypter;
-import com.unicenta.pos.util.DirectoryEvent;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.swing.*;
@@ -52,9 +51,7 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
 
         initComponents();
 
-        dbDriverLibraryValue.getDocument().addDocumentListener(dirty);
         dbDriverClassValue.getDocument().addDocumentListener(dirty);
-        dbDriverLibrarySelect.addActionListener(new DirectoryEvent(dbDriverLibraryValue));
         jcboDBDriver.addActionListener(dirty);
         jcboDBDriver.addItem("MariaDB");
         jcboDBDriver.setSelectedIndex(0);
@@ -284,14 +281,13 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
         jbtnCreateDB = new javax.swing.JButton();
         jtxtDbSchema = new javax.swing.JTextField();
         jbtnSetDB = new javax.swing.JButton();
-        dbDriverLibrarySelect = new javax.swing.JButton();
         dbURLLabel = new javax.swing.JLabel();
         dbDriverClassLabel = new javax.swing.JLabel();
         dbPasswordLabel = new javax.swing.JLabel();
         dbNameLabel = new javax.swing.JLabel();
         dbPasswordValue = new javax.swing.JPasswordField();
         dbDriverLibraryLabel = new javax.swing.JLabel();
-        dbDriverLibraryValue = new javax.swing.JTextField();
+        dbDriverLibraryValue = new javax.swing.JLabel();
         dbUserValue = new javax.swing.JTextField();
         dbURLValue = new javax.swing.JTextField();
         dbDriverClassValue = new javax.swing.JTextField();
@@ -415,13 +411,6 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
             }
         });
 
-        dbDriverLibrarySelect.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/unicenta/images/fileopen.png"))); // NOI18N
-        dbDriverLibrarySelect.setText("  ");
-        dbDriverLibrarySelect.setToolTipText(bundle.getString("tooltip.config.db.file")); // NOI18N
-        dbDriverLibrarySelect.setMaximumSize(new java.awt.Dimension(64, 32));
-        dbDriverLibrarySelect.setMinimumSize(new java.awt.Dimension(64, 32));
-        dbDriverLibrarySelect.setPreferredSize(new java.awt.Dimension(80, 30));
-
         dbURLLabel.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         dbURLLabel.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         dbURLLabel.setText(AppLocal.getIntString("label.DbURL")); // NOI18N
@@ -451,7 +440,7 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
 
         dbDriverLibraryValue.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         dbDriverLibraryValue.setToolTipText(bundle.getString("tooltip.config.db.driverlib")); // NOI18N
-        dbDriverLibraryValue.setPreferredSize(new java.awt.Dimension(500, 30));
+        dbDriverLibraryValue.setPreferredSize(new java.awt.Dimension(120, 30));
 
         dbUserValue.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         dbUserValue.setText(bundle.getString("tooltip.config.db.user")); // NOI18N
@@ -526,30 +515,19 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
                 .addContainerGap()
                 .addGroup(dbConfigPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(dbConfigPanelLayout.createSequentialGroup()
-                        .addComponent(validUserAlert, javax.swing.GroupLayout.DEFAULT_SIZE, 992, Short.MAX_VALUE)
+                        .addComponent(validUserAlert, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGap(786, 786, 786))
                     .addGroup(dbConfigPanelLayout.createSequentialGroup()
+                        .addComponent(dbDriverLibraryLabel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(dbDriverLibraryValue, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(dbDriverClassLabel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(dbDriverClassValue, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(1150, 1150, 1150))
+                    .addGroup(dbConfigPanelLayout.createSequentialGroup()
                         .addGroup(dbConfigPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(dbConfigPanelLayout.createSequentialGroup()
-                                .addComponent(dbDriverLibraryLabel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(dbDriverLibraryValue, javax.swing.GroupLayout.PREFERRED_SIZE, 326, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(dbDriverLibrarySelect, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(dbDriverClassLabel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(dbDriverClassValue, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(dbConfigPanelLayout.createSequentialGroup()
-                                .addComponent(dbNameLabel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(dbNameValue, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(dbURLLabel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(dbURLValue, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(dbVersionLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(dbConfigPanelLayout.createSequentialGroup()
                                 .addComponent(dbUserLabel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -577,8 +555,18 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
                                         .addComponent(jtxtDbSchema, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addGap(32, 32, 32)
                                         .addComponent(jbtnCreateDB, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                    .addComponent(jtxtDbOptions, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                        .addGap(0, 0, Short.MAX_VALUE))))
+                                    .addComponent(jtxtDbOptions, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addGroup(dbConfigPanelLayout.createSequentialGroup()
+                                .addComponent(dbNameLabel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(dbNameValue, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(dbURLLabel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(dbURLValue, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(dbVersionLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(810, 810, 810))))
             .addGroup(dbConfigPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(dbConfigPanelLayout.createSequentialGroup()
                     .addGap(898, 898, 898)
@@ -592,7 +580,6 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
                 .addGroup(dbConfigPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(dbConfigPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(dbDriverLibraryValue, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(dbDriverLibrarySelect, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addComponent(dbDriverClassLabel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addComponent(dbDriverClassValue, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(dbDriverLibraryLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 25, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -895,8 +882,9 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(headerPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(dbConfigPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(multiDBPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addComponent(dbConfigPanel, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                                .addComponent(multiDBPanel, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                         .addGap(0, 0, Short.MAX_VALUE))
                     .addComponent(db2ConfigPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
@@ -911,7 +899,7 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
                 .addComponent(multiDBPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(db2ConfigPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(68, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -925,13 +913,13 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
         dirname = dirname == null ? "./" : dirname;
 
         if ("MariaDB".equals(jcboDBDriver.getSelectedItem())) {
-            dbDriverLibraryValue.setText(new File(new File(dirname), "mariadb-java-client-3.5.11.jar").getAbsolutePath());
+            dbDriverLibraryValue.setText(new File(dirname, "mariadb-java-client-3.5.11.jar").getPath());
             dbDriverClassValue.setText("org.mariadb.jdbc.Driver");
             dbURLValue.setText("jdbc:mariadb://localhost:3306/");
             jtxtDbSchema.setText("unicentaopos");
             jtxtDbOptions.setText("?zeroDateTimeBehavior=convertToNull");
             dbConfigPanel.setVisible(true);
-            multiDBPanel.setVisible(true);            
+            multiDBPanel.setVisible(true);
         }
     }//GEN-LAST:event_jcboDBDriverActionPerformed
 
@@ -1070,8 +1058,8 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
         String dirname = System.getProperty("dirname.path");
         dirname = dirname == null ? "./" : dirname;
 
-        dbDriverLibraryValue.setText(new File(new File(dirname), "lib/mysql-connector-java-5.1.39.jar").getAbsolutePath());
-        dbDriverClassValue.setText("com.mysql.jdbc.Driver");
+        dbDriverLibraryValue.setText(new File(dirname, "mariadb-java-client-3.5.11.jar").getPath());
+        dbDriverClassValue.setText("org.mariadb.jdbc.Driver");
 
         dbNameValue.setText("Main DB");
         dbURLValue.setText("jdbc:mysql://localhost:3306/");
@@ -1218,8 +1206,7 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
     private javax.swing.JLabel dbDriverClassLabel;
     private javax.swing.JTextField dbDriverClassValue;
     private javax.swing.JLabel dbDriverLibraryLabel;
-    private javax.swing.JButton dbDriverLibrarySelect;
-    private javax.swing.JTextField dbDriverLibraryValue;
+    private javax.swing.JLabel dbDriverLibraryValue;
     private javax.swing.JLabel dbInfoLabel;
     private javax.swing.JLabel dbNameLabel;
     private javax.swing.JTextField dbNameValue;
